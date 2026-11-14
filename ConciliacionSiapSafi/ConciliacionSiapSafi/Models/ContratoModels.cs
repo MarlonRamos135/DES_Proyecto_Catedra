@@ -14,6 +14,16 @@ public class ContratoSiap
     public string NombreProveedor { get; set; } = "";
 }
 
+public class DetalleDocumentoSafi
+{
+    public string NoCompro { get; set; } = "";
+    public string Compromiso { get; set; } = "";
+    public string NoDocuOrig { get; set; } = "";
+    public decimal Comprometido { get; set; }
+    public decimal Devengado { get; set; }
+    public decimal Pagado { get; set; }
+}
+
 // Una transacción individual de SAFI (una fila = un item/mes de un documento responsable).
 public class TransaccionSafi
 {
@@ -33,6 +43,7 @@ public class TransaccionSafi
     public string Concepto { get; set; } = "";
     public decimal Devengado { get; set; }
     public decimal Pagado { get; set; }
+    public List<DetalleDocumentoSafi> DetallesDocumentos { get; set; } = new();
 }
 
 // SAFI agrupado: todas las transacciones que comparten el mismo código de contrato
@@ -58,6 +69,7 @@ public class ContratoSafiAgrupado
     public string Concepto { get; set; } = "";
     public decimal Devengado { get; set; }
     public decimal Pagado { get; set; }
+    public List<DetalleDocumentoSafi> DetallesDocumentos { get; set; } = new();
 }
 
 public class ResultadoConciliacion
@@ -86,4 +98,5 @@ public class ResultadoConciliacion
     public string Concepto { get; set; } = "";
     public decimal Devengado { get; set; }
     public decimal Pagado { get; set; }
+    public List<DetalleDocumentoSafi> DetallesDocumentos { get; set; } = new();
 }

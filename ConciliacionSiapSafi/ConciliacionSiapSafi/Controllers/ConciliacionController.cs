@@ -6,23 +6,17 @@ namespace ConciliacionSiapSafi.Controllers;
 
 public class ConciliacionController : Controller
 {
-    private readonly SiapCsvReader _siapReader;
-    private readonly SafiCsvReader _safiReader;
     private readonly SiapXlsxReader _siapXlsxReader;
     private readonly SafiXlsxReader _safiXlsxReader;
     private readonly ConciliacionService _conciliacionService;
     private readonly ResultadoExcelExporter _resultadoExcelExporter;
 
     public ConciliacionController(
-        SiapCsvReader siapReader,
-        SafiCsvReader safiReader,
         SiapXlsxReader siapXlsxReader,
         SafiXlsxReader safiXlsxReader,
         ConciliacionService conciliacionService,
         ResultadoExcelExporter resultadoExcelExporter)
     {
-        _siapReader = siapReader;
-        _safiReader = safiReader;
         _siapXlsxReader = siapXlsxReader;
         _safiXlsxReader = safiXlsxReader;
         _conciliacionService = conciliacionService;
@@ -42,7 +36,13 @@ public class ConciliacionController : Controller
         if (archivoSiap == null || archivoSiap.Length == 0 ||
             archivoSafi == null || archivoSafi.Length == 0)
         {
-            ModelState.AddModelError("", "Debe subir ambos archivos (SIAP y SAFI), en formato .csv o .xlsx.");
+            ModelState.AddModelError("", "Debe subir ambos archivos SIAP y SAFI en formato .xlsx.");
+            return View("Index");
+        }
+
+        if (!EsXlsx(archivoSiap) || !EsXlsx(archivoSafi))
+        {
+            ModelState.AddModelError("", "Solo se permiten archivos .xlsx para conservar el desglose de Devengado y Pagado.");
             return View("Index");
         }
 
@@ -52,10 +52,10 @@ public class ConciliacionController : Controller
         try
         {
             using var streamSiap = archivoSiap.OpenReadStream();
-            siap = EsXlsx(archivoSiap) ? _siapXlsxReader.Leer(streamSiap) : _siapReader.Leer(streamSiap);
+            siap = _siapXlsxReader.Leer(streamSiap);
 
             using var streamSafi = archivoSafi.OpenReadStream();
-            safi = EsXlsx(archivoSafi) ? _safiXlsxReader.Leer(streamSafi) : _safiReader.Leer(streamSafi);
+            safi = _safiXlsxReader.Leer(streamSafi);
         }
         catch (Exception ex)
         {

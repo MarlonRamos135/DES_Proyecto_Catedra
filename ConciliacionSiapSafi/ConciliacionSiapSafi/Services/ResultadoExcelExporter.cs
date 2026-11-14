@@ -76,6 +76,42 @@ public class ResultadoExcelExporter
         hoja.Column(encabezados.IndexOf("Concepto") + 1).Width = 50;
         hoja.SheetView.FreezeRows(1);
 
+        var hojaDetalle = libro.Worksheets.Add("Detalle No Docu Orig");
+        var encabezadosDetalle = new[]
+        {
+            "Actividad", "Código SIAP", "Código SAFI", "No. Compro", "Compromiso",
+            "No. Docu. Orig", "Comprometido", "Devengado", "Pagado"
+        };
+
+        for (int columna = 0; columna < encabezadosDetalle.Length; columna++)
+            hojaDetalle.Cell(1, columna + 1).Value = encabezadosDetalle[columna];
+
+        var filaDetalle = 2;
+        foreach (var resultado in resultados)
+        {
+            foreach (var detalle in resultado.DetallesDocumentos)
+            {
+                hojaDetalle.Cell(filaDetalle, 1).Value = resultado.Actividad;
+                hojaDetalle.Cell(filaDetalle, 2).Value = resultado.CodigoSiap;
+                hojaDetalle.Cell(filaDetalle, 3).Value = resultado.CodigoSafi;
+                hojaDetalle.Cell(filaDetalle, 4).Value = detalle.NoCompro;
+                hojaDetalle.Cell(filaDetalle, 5).Value = detalle.Compromiso;
+                hojaDetalle.Cell(filaDetalle, 6).Value = detalle.NoDocuOrig;
+                hojaDetalle.Cell(filaDetalle, 7).Value = detalle.Comprometido;
+                hojaDetalle.Cell(filaDetalle, 8).Value = detalle.Devengado;
+                hojaDetalle.Cell(filaDetalle, 9).Value = detalle.Pagado;
+                filaDetalle++;
+            }
+        }
+
+        var rangoDetalle = hojaDetalle.Range(1, 1, Math.Max(1, filaDetalle - 1), encabezadosDetalle.Length);
+        rangoDetalle.CreateTable("TablaDetalleDocumentos");
+        hojaDetalle.Row(1).Style.Font.Bold = true;
+        hojaDetalle.Columns(7, 9).Style.NumberFormat.Format = "#,##0.00";
+        hojaDetalle.Columns().AdjustToContents();
+        hojaDetalle.Column(6).Width = 25;
+        hojaDetalle.SheetView.FreezeRows(1);
+
         using var memoria = new MemoryStream();
         libro.SaveAs(memoria);
         return memoria.ToArray();

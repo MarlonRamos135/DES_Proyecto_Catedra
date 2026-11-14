@@ -16,13 +16,13 @@
 
 <form asp-action="Comparar" method="post" enctype="multipart/form-data">
     <div style="margin-bottom:16px;">
-        <label style="display:block; font-weight:bold;">Archivo SIAP (Seguimiento de Planes Operativos, .csv o .xlsx)</label>
-        <input type="file" name="archivoSiap" accept=".csv,.xlsx" required />
+        <label style="display:block; font-weight:bold;">Archivo SIAP (Seguimiento de Planes Operativos, .xlsx)</label>
+        <input type="file" name="archivoSiap" accept=".xlsx" required />
     </div>
 
     <div style="margin-bottom:16px;">
-        <label style="display:block; font-weight:bold;">Archivo SAFI (Informe de Compromisos, .csv o .xlsx)</label>
-        <input type="file" name="archivoSafi" accept=".csv,.xlsx" required />
+        <label style="display:block; font-weight:bold;">Archivo SAFI (Informe de Compromisos, .xlsx)</label>
+        <input type="file" name="archivoSafi" accept=".xlsx" required />
     </div>
 
     <button type="submit" style="padding:10px 20px; background:#1d4e89; color:#fff; border:none; border-radius:6px; cursor:pointer;">
@@ -31,7 +31,7 @@
 </form>
 
 <p style="margin-top:24px; color:#666; font-size:13px;">
-    Se espera el formato real de exportación: SIAP con columnas nombradas
+    Se espera el formato real de exportación en archivos .xlsx: SIAP con columnas nombradas
     (Actividad, Actividad descripción, Número de contrato, Monto de Contrato,
     Nit proveedor, Nombre proveedor); SAFI con encabezado "Ejercicio;N. Compro;..."
     y la columna "No. D. Resp" como código de contrato.

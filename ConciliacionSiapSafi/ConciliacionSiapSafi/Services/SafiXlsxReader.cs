@@ -12,13 +12,13 @@ public class SafiXlsxReader
         var devengado = LeerHoja(libro, "Devengado");
         var pagado = LeerHoja(libro, "Pagado");
 
+        var comprometidoPorNumero = comprometido
+            .GroupBy(x => x.NoCompro, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.Sum(x => x.Comprometido), StringComparer.OrdinalIgnoreCase);
+
         var devPorCompromiso = devengado
             .GroupBy(x => x.Compromiso, StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(g => g.Key, g => new
-            {
-                NoDocuOrig = string.Join(" / ", g.Select(x => x.NoDocuOrig).Where(x => x.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase)),
-                Devengado = g.Sum(x => x.Devengado)
-            }, StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(g => g.Key, g => CrearDetalles(g.Key, g), StringComparer.OrdinalIgnoreCase);
 
         var pagadoPorDocumento = pagado
             .GroupBy(x => x.NoDocuOrig, StringComparer.OrdinalIgnoreCase)
@@ -28,16 +28,51 @@ public class SafiXlsxReader
         {
             if (devPorCompromiso.TryGetValue(transaccion.NoCompro, out var dev))
             {
-                transaccion.NoDocuOrig = dev.NoDocuOrig;
-                transaccion.Devengado = dev.Devengado;
+                transaccion.DetallesDocumentos = dev;
+                transaccion.NoDocuOrig = string.Join(" / ", dev.Select(x => x.NoDocuOrig));
+                transaccion.Devengado = dev.Sum(x => x.Devengado);
             }
 
-            transaccion.Pagado = transaccion.NoDocuOrig
-                .Split(" / ", StringSplitOptions.RemoveEmptyEntries)
-                .Sum(documento => pagadoPorDocumento.TryGetValue(documento, out var monto) ? monto : 0m);
+            foreach (var detalle in transaccion.DetallesDocumentos)
+            {
+                detalle.NoCompro = transaccion.NoCompro;
+                detalle.Pagado = pagadoPorDocumento.TryGetValue(detalle.NoDocuOrig, out var monto) ? monto : 0m;
+            }
+
+            transaccion.Pagado = transaccion.DetallesDocumentos.Sum(x => x.Pagado);
         }
 
         return comprometido;
+
+        List<DetalleDocumentoSafi> CrearDetalles(string compromiso, IEnumerable<TransaccionSafi> filas)
+        {
+            var detalles = filas
+                .Where(x => !string.IsNullOrWhiteSpace(x.NoDocuOrig))
+                .GroupBy(x => x.NoDocuOrig, StringComparer.OrdinalIgnoreCase)
+                .Select(documento => new DetalleDocumentoSafi
+                {
+                    Compromiso = compromiso,
+                    NoDocuOrig = documento.Key,
+                    Devengado = documento.Sum(x => x.Devengado)
+                })
+                .ToList();
+
+            if (!comprometidoPorNumero.TryGetValue(compromiso, out var totalComprometido) || detalles.Count == 0)
+                return detalles;
+
+            var totalDevengado = detalles.Sum(x => x.Devengado);
+            if (totalDevengado != 0)
+            {
+                foreach (var detalle in detalles)
+                    detalle.Comprometido = totalComprometido * detalle.Devengado / totalDevengado;
+            }
+            else
+            {
+                detalles[0].Comprometido = totalComprometido;
+            }
+
+            return detalles;
+        }
     }
 
     private static List<TransaccionSafi> LeerHoja(XLWorkbook libro, string nombreHoja)

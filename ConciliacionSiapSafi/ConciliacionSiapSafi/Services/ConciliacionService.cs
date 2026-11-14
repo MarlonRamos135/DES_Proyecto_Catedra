@@ -62,6 +62,27 @@ public class ConciliacionService
                     .Distinct(StringComparer.OrdinalIgnoreCase);
                 grupo.Concepto = string.Join(" ", conceptos.Select(x => $"({x})"));
             }
+
+            foreach (var detalle in t.DetallesDocumentos)
+            {
+                var existente = grupo.DetallesDocumentos.FirstOrDefault(x =>
+                    x.NoCompro.Equals(detalle.NoCompro, StringComparison.OrdinalIgnoreCase) &&
+                    x.Compromiso.Equals(detalle.Compromiso, StringComparison.OrdinalIgnoreCase) &&
+                    x.NoDocuOrig.Equals(detalle.NoDocuOrig, StringComparison.OrdinalIgnoreCase));
+
+                if (existente == null)
+                {
+                    grupo.DetallesDocumentos.Add(new DetalleDocumentoSafi
+                    {
+                        NoCompro = detalle.NoCompro,
+                        Compromiso = detalle.Compromiso,
+                        NoDocuOrig = detalle.NoDocuOrig,
+                        Comprometido = detalle.Comprometido,
+                        Devengado = detalle.Devengado,
+                        Pagado = detalle.Pagado
+                    });
+                }
+            }
             grupo.CantidadTransacciones++;
         }
 
@@ -129,6 +150,7 @@ public class ConciliacionService
                 ,Concepto = match?.Concepto ?? ""
                 ,Devengado = match?.Devengado ?? 0
                 ,Pagado = match?.Pagado ?? 0
+                 ,DetallesDocumentos = match?.DetallesDocumentos ?? new()
             });
         }
 
@@ -161,6 +183,7 @@ public class ConciliacionService
                 ,Concepto = g.Concepto
                 ,Devengado = g.Devengado
                 ,Pagado = g.Pagado
+                ,DetallesDocumentos = g.DetallesDocumentos
             });
         }
 

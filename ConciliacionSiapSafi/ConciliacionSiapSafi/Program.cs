@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http.Features;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Sube el límite de tamaño de subida (los CSV reales pueden pesar varios MB)
+// Sube el límite de tamaño de subida para archivos XLSX de SAFI y SIAP.
 builder.Services.Configure<FormOptions>(options =>
 {
     options.MultipartBodyLengthLimit = 50 * 1024 * 1024; // 50 MB
@@ -11,8 +11,6 @@ builder.Services.Configure<FormOptions>(options =>
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<CodigoContratoNormalizer>();
-builder.Services.AddScoped<SiapCsvReader>();
-builder.Services.AddScoped<SafiCsvReader>();
 builder.Services.AddScoped<SiapXlsxReader>();
 builder.Services.AddScoped<SafiXlsxReader>();
 builder.Services.AddScoped<ConciliacionService>();
