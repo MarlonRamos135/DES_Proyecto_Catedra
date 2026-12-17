@@ -2,37 +2,368 @@
     ViewData["Title"] = "Conciliación SIAP / SAFI";
 }
 
-<h1>Conciliación de contratos — SIAP / SAFI</h1>
+<style>
+    .index-page * { margin: 0; padding: 0; box-sizing: border-box; }
 
-@if (!ViewData.ModelState.IsValid)
-{
-    <div style="color:#a63d33; margin-bottom:16px;">
-        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
-        {
-            <p>@error.ErrorMessage</p>
+    .index-page {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background: #f4f6f9;
+        color: #2c3e50;
+        width: 100vw;
+        margin-left: calc(-50vw + 50%);
+        margin-right: calc(-50vw + 50%);
+    }
+
+    body { margin: 0 !important; padding: 0 !important; }
+
+    .inst-header { background: #1a2332; color: #ffffff; }
+
+    .inst-header-top {
+        display: flex;
+        align-items: center;
+        padding: 14px 40px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .inst-header-brand { display: flex; align-items: center; gap: 12px; }
+
+    .inst-header-logo {
+        width: 38px; height: 38px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 16px; font-weight: 700;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .inst-header-title {
+        font-size: 16px; font-weight: 600;
+        letter-spacing: 0.5px; text-transform: uppercase;
+    }
+
+    .inst-header-subtitle {
+        font-size: 11px; color: rgba(255, 255, 255, 0.55);
+        letter-spacing: 1px; text-transform: uppercase; margin-top: 1px;
+    }
+
+    .inst-hero {
+        background: linear-gradient(135deg, #1d4e89 0%, #2563a8 40%, #1a3f6e 100%);
+        padding: 36px 40px 32px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .inst-hero::before {
+        content: '';
+        position: absolute;
+        top: -100px; right: -100px;
+        width: 300px; height: 300px;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 50%;
+    }
+
+    .inst-hero-content { position: relative; z-index: 1; }
+
+    .inst-hero h1 {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 30px; font-weight: 700;
+        color: #ffffff; margin-bottom: 8px;
+    }
+
+    .inst-hero-line {
+        width: 50px; height: 3px;
+        background: #c9a84c; margin-bottom: 10px;
+    }
+
+    .inst-hero p {
+        font-size: 14.5px;
+        color: rgba(255, 255, 255, 0.8);
+        max-width: 700px; line-height: 1.5;
+    }
+
+    .inst-section { padding: 32px 40px; }
+
+    .inst-section-title {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 22px; font-weight: 700;
+        color: #1a2332; margin-bottom: 6px;
+    }
+
+    .inst-section-line {
+        width: 45px; height: 3px;
+        background: #1d4e89; margin-bottom: 20px;
+    }
+
+    .inst-section-desc {
+        font-size: 14px; color: #64748b;
+        margin-bottom: 24px; max-width: 700px; line-height: 1.5;
+    }
+
+    .error-alert {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        border-left: 4px solid #dc2626;
+        border-radius: 6px;
+        padding: 14px 20px;
+        margin-bottom: 24px;
+    }
+
+    .error-alert p { color: #991b1b; margin: 3px 0; font-size: 13.5px; font-weight: 500; }
+
+    .error-alert-title {
+        font-weight: 700; font-size: 13px;
+        color: #7f1d1d; margin-bottom: 6px;
+        text-transform: uppercase; letter-spacing: 0.5px;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 24px;
+    }
+
+    .form-group {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 20px;
+        transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .form-group:hover {
+        border-color: #1d4e89;
+        box-shadow: 0 4px 12px rgba(29, 78, 137, 0.08);
+    }
+
+    .form-group-label {
+        display: block;
+        font-size: 12px; font-weight: 700;
+        color: #1d4e89;
+        text-transform: uppercase; letter-spacing: 1px;
+        margin-bottom: 4px;
+    }
+
+    .form-group-name {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 18px; font-weight: 700;
+        color: #1a2332; margin-bottom: 4px;
+    }
+
+    .form-group-desc {
+        font-size: 12.5px; color: #94a3b8;
+        margin-bottom: 14px; line-height: 1.4;
+    }
+
+    .file-input-wrapper input[type="file"] {
+        width: 100%;
+        padding: 10px 14px;
+        border: 2px dashed #cbd5e1;
+        border-radius: 6px;
+        background: #f8fafc;
+        font-size: 13.5px; color: #475569;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        outline: none;
+    }
+
+    .file-input-wrapper input[type="file"]:hover {
+        border-color: #1d4e89; background: #f0f4f8;
+    }
+
+    .file-input-wrapper input[type="file"]:focus {
+        border-color: #1d4e89;
+        box-shadow: 0 0 0 3px rgba(29, 78, 137, 0.12);
+        background: #ffffff;
+    }
+
+    .file-input-wrapper input[type="file"]::file-selector-button {
+        padding: 7px 14px; margin-right: 10px;
+        border: none; border-radius: 4px;
+        background: #1d4e89; color: white;
+        font-size: 12.5px; font-weight: 600;
+        cursor: pointer;
+    }
+
+    .file-input-wrapper input[type="file"]::file-selector-button:hover {
+        background: #163d6e;
+    }
+
+    .form-actions {
+        display: flex; align-items: center; gap: 12px;
+    }
+
+    .btn-submit {
+        padding: 12px 28px;
+        background: #1d4e89; color: #ffffff;
+        border: none; border-radius: 6px;
+        font-size: 13.5px; font-weight: 600;
+        cursor: pointer;
+        letter-spacing: 0.5px; text-transform: uppercase;
+        transition: all 0.2s ease;
+    }
+
+    .btn-submit:hover {
+        background: #163d6e;
+        box-shadow: 0 4px 12px rgba(29, 78, 137, 0.3);
+    }
+
+    .btn-secondary {
+        padding: 12px 20px;
+        background: transparent; color: #64748b;
+        border: 1px solid #cbd5e1; border-radius: 6px;
+        font-size: 13.5px; font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+        background: #f8fafc; color: #1a2332; border-color: #94a3b8;
+    }
+
+    .inst-info-section {
+        background: #ffffff;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .inst-info-grid {
+        padding: 28px 40px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .info-card {
+        padding: 18px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        background: #fafbfc;
+    }
+
+    .info-card-title {
+        font-size: 13px; font-weight: 700;
+        color: #1d4e89;
+        text-transform: uppercase; letter-spacing: 1px;
+        margin-bottom: 10px; padding-bottom: 8px;
+        border-bottom: 2px solid #1d4e89;
+        display: inline-block;
+    }
+
+    .info-card p {
+        font-size: 13px; color: #475569; line-height: 1.6;
+    }
+
+    .info-card code {
+        background: #e8edf3;
+        padding: 2px 5px; border-radius: 3px;
+        font-size: 12px; color: #1a2332;
+        font-family: 'Consolas', 'Courier New', monospace;
+    }
+
+    .inst-footer {
+        background: #1a2332;
+        color: rgba(255, 255, 255, 0.6);
+        padding: 18px 40px;
+        text-align: center;
+        font-size: 12.5px;
+    }
+
+    .inst-footer strong { color: rgba(255, 255, 255, 0.85); }
+
+    @@media (max-width: 768px) {
+        .form-row, .inst-info-grid { grid-template-columns: 1fr; }
+        .inst-hero h1 { font-size: 24px; }
+        .inst-header-top, .inst-hero, .inst-section, .inst-info-grid {
+            padding-left: 20px; padding-right: 20px;
         }
-    </div>
-}
+    }
+</style>
 
-<form asp-action="Comparar" method="post" enctype="multipart/form-data">
-    <div style="margin-bottom:16px;">
-        <label style="display:block; font-weight:bold;">Archivo SIAP (Seguimiento de Planes Operativos, .xlsx)</label>
-        <input type="file" name="archivoSiap" accept=".xlsx" required />
-    </div>
+<div class="index-page">
 
-    <div style="margin-bottom:16px;">
-        <label style="display:block; font-weight:bold;">Archivo SAFI (Informe de Compromisos, .xlsx)</label>
-        <input type="file" name="archivoSafi" accept=".xlsx" required />
-    </div>
+    <header class="inst-header">
+        <div class="inst-header-top">
+            <div class="inst-header-brand">
+                <div class="inst-header-logo">SS</div>
+                <div>
+                    <div class="inst-header-title">Conciliación SIAP / SAFI</div>
+                    <div class="inst-header-subtitle">Sistema de Vinculación de Contratos</div>
+                </div>
+            </div>
+        </div>
+    </header>
 
-    <button type="submit" style="padding:10px 20px; background:#1d4e89; color:#fff; border:none; border-radius:6px; cursor:pointer;">
-        Vincular por Actividad
-    </button>
-</form>
+    <main>
+        <section class="inst-hero">
+            <div class="inst-hero-content">
+                <h1>Conciliación de Contratos</h1>
+                <div class="inst-hero-line"></div>
+                <p>Sistema de comparación y vinculación entre los archivos de Seguimiento de Planes Operativos (SIAP) e Informe de Compromisos (SAFI).</p>
+            </div>
+        </section>
 
-<p style="margin-top:24px; color:#666; font-size:13px;">
-    Se espera el formato real de exportación en archivos .xlsx: SIAP con columnas nombradas
-    (Actividad, Actividad descripción, Número de contrato, Monto de Contrato,
-    Nit proveedor, Nombre proveedor); SAFI con encabezado "Ejercicio;N. Compro;..."
-    y la columna "No. D. Resp" como código de contrato.
-</p>
+        <section class="inst-section">
+            <h2 class="inst-section-title">Carga de Archivos</h2>
+            <div class="inst-section-line"></div>
+            <p class="inst-section-desc">Seleccione los archivos en formato .xlsx correspondientes a cada sistema para iniciar el proceso de conciliación por actividad.</p>
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="error-alert">
+                    <div class="error-alert-title">Errores de validación</div>
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <p>@error.ErrorMessage</p>
+                    }
+                </div>
+            }
+
+            <form asp-action="Comparar" method="post" enctype="multipart/form-data">
+                <div class="form-row">
+                    <div class="form-group">
+                        <span class="form-group-label">Archivo 01</span>
+                        <div class="form-group-name">Archivo SIAP</div>
+                        <div class="form-group-desc">Seguimiento de Planes Operativos</div>
+                        <div class="file-input-wrapper">
+                            <input type="file" id="archivoSiap" name="archivoSiap" accept=".xlsx" required />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <span class="form-group-label">Archivo 02</span>
+                        <div class="form-group-name">Archivo SAFI</div>
+                        <div class="form-group-desc">Informe de Compromisos</div>
+                        <div class="file-input-wrapper">
+                            <input type="file" id="archivoSafi" name="archivoSafi" accept=".xlsx" required />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-submit">Vincular por Actividad</button>
+                    <button type="reset" class="btn-secondary">Limpiar selección</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="inst-info-section">
+            <div class="inst-info-grid">
+                <div class="info-card">
+                    <div class="info-card-title">Formato SIAP</div>
+                    <p>Archivo de exportación en formato <code>.xlsx</code> que debe contener las columnas: <code>Actividad</code>, <code>Actividad descripción</code>, <code>Número de contrato</code>, <code>Monto de Contrato</code>, <code>Nit proveedor</code> y <code>Nombre proveedor</code>.</p>
+                </div>
+                <div class="info-card">
+                    <div class="info-card-title">Formato SAFI</div>
+                    <p>Archivo de exportación en formato <code>.xlsx</code> con encabezado <code>Ejercicio; N. Compro; ...</code> y la columna <code>No. D. Resp</code> utilizada como código de contrato para la vinculación.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="inst-footer">
+        <strong>Sistema de Conciliación SIAP / SAFI</strong> — Módulo de vinculación de contratos por actividad
+    </footer>
+
+</div>
