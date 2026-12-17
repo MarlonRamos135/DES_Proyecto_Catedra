@@ -3,57 +3,425 @@
     ViewData["Title"] = "Resultado de la conciliación";
 }
 
-<h1>Resultado de la conciliación</h1>
+<style>
+    .index-page * { margin: 0; padding: 0; box-sizing: border-box; }
 
-<p>
-    SIAP: <strong>@ViewBag.TotalSiap</strong> filas con contrato &nbsp;|&nbsp;
-    SAFI: <strong>@ViewBag.TotalSafi</strong> transacciones &nbsp;|&nbsp;
-    Total filas de resultado: <strong>@Model.Count</strong>
-</p>
+    .index-page {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background: #f4f6f9;
+        color: #2c3e50;
+        width: 100vw;
+        margin-left: calc(-50vw + 50%);
+        margin-right: calc(-50vw + 50%);
+    }
 
-<form asp-action="ExportarExcel" method="post" style="margin-bottom:20px;">
-    <input type="hidden" name="datos" value='@System.Text.Json.JsonSerializer.Serialize(Model)' />
-    <button type="submit" style="padding:10px 20px; background:#2f6b4f; color:#fff; border:none; border-radius:6px; cursor:pointer;">
-        Exportar a Excel
-    </button>
-</form>
+    body { margin: 0 !important; padding: 0 !important; }
 
-<table border="1" cellpadding="8" cellspacing="0" style="border-collapse:collapse; width:100%; font-size:13px;">
-    <thead style="background:#eef2f6;">
-        <tr>
-            <th>Actividad</th>
-            <th>Descripción</th>
-            <th>Código SIAP</th>
-            <th>Código SAFI</th>
-            <th>Monto SIAP</th>
-            <th>Monto SAFI</th>
-            <th>Método</th>
-            <th>Estado</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var r in Model)
-        {
-            var color = r.Estado switch
-            {
-                "Vinculado" => "#2f6b4f",
-                "Diferencia" => "#a63d33",
-                _ => "#b8893c"
-            };
-            <tr>
-                <td>@r.Actividad</td>
-                <td style="max-width:280px;">@r.ActividadDescripcion</td>
-                <td>@r.CodigoSiap</td>
-                <td>@r.CodigoSafi</td>
-                <td>@r.MontoSiap.ToString("N2")</td>
-                <td>@r.MontoSafi.ToString("N2")</td>
-                <td>@r.MetodoVinculo</td>
-                <td style="color:@color; font-weight:bold;">@r.Estado</td>
-            </tr>
+    .inst-header { background: #1a2332; color: #ffffff; }
+
+    .inst-header-top {
+        display: flex;
+        align-items: center;
+        padding: 14px 40px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .inst-header-brand { display: flex; align-items: center; gap: 12px; }
+
+    .inst-header-logo {
+        width: 38px; height: 38px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 16px; font-weight: 700;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .inst-header-title {
+        font-size: 16px; font-weight: 600;
+        letter-spacing: 0.5px; text-transform: uppercase;
+    }
+
+    .inst-header-subtitle {
+        font-size: 11px; color: rgba(255, 255, 255, 0.55);
+        letter-spacing: 1px; text-transform: uppercase; margin-top: 1px;
+    }
+
+    .inst-hero {
+        background: linear-gradient(135deg, #1d4e89 0%, #2563a8 40%, #1a3f6e 100%);
+        padding: 36px 40px 32px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .inst-hero::before {
+        content: '';
+        position: absolute;
+        top: -100px; right: -100px;
+        width: 300px; height: 300px;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 50%;
+    }
+
+    .inst-hero-content { position: relative; z-index: 1; }
+
+    .inst-hero h1 {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 30px; font-weight: 700;
+        color: #ffffff; margin-bottom: 8px;
+    }
+
+    .inst-hero-line {
+        width: 50px; height: 3px;
+        background: #c9a84c; margin-bottom: 10px;
+    }
+
+    .inst-hero p {
+        font-size: 14.5px;
+        color: rgba(255, 255, 255, 0.8);
+        max-width: 700px; line-height: 1.5;
+    }
+
+    .inst-section { padding: 32px 40px; }
+
+    .inst-section-title {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 22px; font-weight: 700;
+        color: #1a2332; margin-bottom: 6px;
+    }
+
+    .inst-section-line {
+        width: 45px; height: 3px;
+        background: #1d4e89; margin-bottom: 20px;
+    }
+
+    /* ===== Tarjetas de estadísticas ===== */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        margin-bottom: 32px;
+    }
+
+    .stat-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 20px;
+        transition: box-shadow 0.2s ease;
+    }
+
+    .stat-card:hover {
+        box-shadow: 0 4px 12px rgba(29, 78, 137, 0.08);
+    }
+
+    .stat-label {
+        font-size: 12px; font-weight: 700;
+        color: #1d4e89;
+        text-transform: uppercase; letter-spacing: 1px;
+        margin-bottom: 8px;
+    }
+
+    .stat-value {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 28px; font-weight: 700;
+        color: #1a2332;
+    }
+
+    .stat-desc {
+        font-size: 12.5px; color: #94a3b8;
+        margin-top: 4px;
+    }
+
+    /* ===== Acciones ===== */
+    .actions-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .actions-title {
+        font-size: 14px; font-weight: 600;
+        color: #475569;
+    }
+
+    .actions-buttons {
+        display: flex; gap: 12px;
+    }
+
+    .btn-export {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 22px;
+        background: #2f6b4f;
+        color: #ffffff;
+        border: none; border-radius: 6px;
+        font-size: 13px; font-weight: 600;
+        cursor: pointer;
+        letter-spacing: 0.3px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-export:hover {
+        background: #245a40;
+        box-shadow: 0 4px 12px rgba(47, 107, 79, 0.3);
+    }
+
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 20px;
+        background: transparent;
+        color: #64748b;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        font-size: 13px; font-weight: 500;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .btn-back:hover {
+        background: #f8fafc;
+        color: #1a2332;
+        border-color: #94a3b8;
+    }
+
+    /* ===== Tabla de resultados ===== */
+    .table-container {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        overflow: hidden;
+        margin-bottom: 24px;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+    }
+
+    .results-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+
+    .results-table thead {
+        background: #1a2332;
+    }
+
+    .results-table thead th {
+        padding: 14px 16px;
+        text-align: left;
+        font-size: 12px; font-weight: 700;
+        color: #ffffff;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 2px solid #2563a8;
+        white-space: nowrap;
+    }
+
+    .results-table tbody tr {
+        border-bottom: 1px solid #f1f5f9;
+        transition: background 0.15s ease;
+    }
+
+    .results-table tbody tr:nth-child(even) {
+        background: #fafbfc;
+    }
+
+    .results-table tbody tr:hover {
+        background: #f0f4f8;
+    }
+
+    .results-table td {
+        padding: 12px 16px;
+        color: #334155;
+        vertical-align: middle;
+    }
+
+    .results-table td.descripcion {
+        max-width: 280px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .results-table td.monto {
+        font-family: 'Consolas', 'Courier New', monospace;
+        font-size: 13px;
+        text-align: right;
+        font-weight: 500;
+    }
+
+    /* ===== Badges de estado ===== */
+    .badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+        white-space: nowrap;
+    }
+
+    .badge-vinculado {
+        background: #dcfce7;
+        color: #166534;
+        border: 1px solid #bbf7d0;
+    }
+
+    .badge-diferencia {
+        background: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+    }
+
+    .badge-pendiente {
+        background: #fef3c7;
+        color: #92400e;
+        border: 1px solid #fde68a;
+    }
+
+    /* ===== Footer ===== */
+    .inst-footer {
+        background: #1a2332;
+        color: rgba(255, 255, 255, 0.6);
+        padding: 18px 40px;
+        text-align: center;
+        font-size: 12.5px;
+    }
+
+    .inst-footer strong { color: rgba(255, 255, 255, 0.85); }
+
+    /* ===== Responsive ===== */
+    @@media (max-width: 768px) {
+        .stats-grid { grid-template-columns: 1fr; }
+        .actions-bar { flex-direction: column; gap: 16px; align-items: flex-start; }
+        .inst-hero h1 { font-size: 24px; }
+        .inst-header-top, .inst-hero, .inst-section {
+            padding-left: 20px; padding-right: 20px;
         }
-    </tbody>
-</table>
+    }
+</style>
 
-<p style="margin-top:20px;">
-    <a asp-action="Index">← Subir otros archivos</a>
-</p>
+<div class="index-page">
+
+    <header class="inst-header">
+        <div class="inst-header-top">
+            <div class="inst-header-brand">
+                <div class="inst-header-logo">CS</div>
+                <div>
+                    <div class="inst-header-title">Conciliación SIAP / SAFI</div>
+                    <div class="inst-header-subtitle">Sistema de Vinculación de Contratos</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="inst-hero">
+            <div class="inst-hero-content">
+                <h1>Resultado de la Conciliación</h1>
+                <div class="inst-hero-line"></div>
+                <p>Resumen de la comparación entre los archivos SIAP y SAFI cargados.</p>
+            </div>
+        </section>
+
+        <section class="inst-section">
+
+            <!-- Estadísticas -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Registros SIAP</div>
+                    <div class="stat-value">@ViewBag.TotalSiap</div>
+                    <div class="stat-desc">Filas con contrato</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Transacciones SAFI</div>
+                    <div class="stat-value">@ViewBag.TotalSafi</div>
+                    <div class="stat-desc">Registros procesados</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Resultados</div>
+                    <div class="stat-value">@Model.Count</div>
+                    <div class="stat-desc">Filas de conciliación</div>
+                </div>
+            </div>
+
+            <!-- Acciones -->
+            <div class="actions-bar">
+                <div class="actions-title">Opciones de exportación y navegación</div>
+                <div class="actions-buttons">
+                    <form asp-action="ExportarExcel" method="post" style="margin: 0;">
+                        <input type="hidden" name="datos" value='@System.Text.Json.JsonSerializer.Serialize(Model)' />
+                        <button type="submit" class="btn-export">
+                            Exportar a Excel
+                        </button>
+                    </form>
+                    <a asp-action="Index" class="btn-back">
+                        ← Subir otros archivos
+                    </a>
+                </div>
+            </div>
+
+            <!-- Tabla de resultados -->
+            <h2 class="inst-section-title">Detalle de Conciliación</h2>
+            <div class="inst-section-line"></div>
+
+            <div class="table-container">
+                <div class="table-wrapper">
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th>Actividad</th>
+                                <th>Descripción</th>
+                                <th>Código SIAP</th>
+                                <th>Código SAFI</th>
+                                <th style="text-align: right;">Monto SIAP</th>
+                                <th style="text-align: right;">Monto SAFI</th>
+                                <th>Método</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var r in Model)
+                            {
+                                var badgeClass = r.Estado switch
+                                {
+                                    "Vinculado" => "badge-vinculado",
+                                    "Diferencia" => "badge-diferencia",
+                                    _ => "badge-pendiente"
+                                };
+                                <tr>
+                                    <td>@r.Actividad</td>
+                                    <td class="descripcion" title="@r.ActividadDescripcion">@r.ActividadDescripcion</td>
+                                    <td>@r.CodigoSiap</td>
+                                    <td>@r.CodigoSafi</td>
+                                    <td class="monto">@r.MontoSiap.ToString("N2")</td>
+                                    <td class="monto">@r.MontoSafi.ToString("N2")</td>
+                                    <td>@r.MetodoVinculo</td>
+                                    <td><span class="badge @badgeClass">@r.Estado</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <footer class="inst-footer">
+        <strong>Sistema de Conciliación SIAP / SAFI</strong> — Módulo de vinculación de contratos por actividad
+    </footer>
+
+</div>
